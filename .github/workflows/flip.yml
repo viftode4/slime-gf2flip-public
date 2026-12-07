@@ -1,49 +1,27 @@
-name: gf2-flip
+name: flip
 on: workflow_dispatch
 jobs:
-  flip:
+  go:
     runs-on: ubuntu-latest
     timeout-minutes: 340
     strategy:
       fail-fast: false
       matrix:
-        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
-    env:
-      SHARD: ${{ matrix.shard }}
-      MIN: "320"
+        cfg: ["10 t 29", "11 t 33", "7 p 21", "8 t 21"]
+        shard: [0, 1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
-      - name: run flip-graph restart lanes
-        run: |
-          set -x
-          chmod +x matflip.static
-          END=$(( $(date -u +%s) + MIN*60 ))
-          BASE=$(( SHARD * 100000 + 1 ))
-          mkdir -p run; cd run
-          lane () {
-            local d=$1 t=$2 sf=$3 s=$4 tag=$5
-            while [ "$(date -u +%s)" -lt "$END" ]; do
-              s=$((s+1))
-              timeout 1200 ../matflip.static "$d" m "$t" "$s" 1e15 54000 "../seeds/$sf" >> "out_$tag.log" 2>> "err_$tag.log" || true
-            done
-          }
-          lane 3x3x3 22 best_3x3x3_r23.txt "$BASE" a333 &
-          lane 3x3x3 22 best_3x3x3_r23.txt "$((BASE+25000))" b333 &
-          lane 4x4x4 47 seed_4x4x4_r49.txt "$((BASE+50000))" a444 &
-          lane 4x4x4 47 seed_4x4x4_r49.txt "$((BASE+75000))" b444 &
-          wait
-          echo "=== found scheme files ==="; ls -la best_*.txt 2>/dev/null || echo none
-          for f in best_*.txt; do
-            [ -e "$f" ] || continue
-            dims=$(echo "$f" | sed -E 's/best_([0-9x]+)_r.*/\1/')
-            echo "VERIFY $f"; python3 ../verify_mm.py "$dims" "$f" || true
+      - run: |
+          gcc -O3 -march=native -o flip flipsrc/flip.c -lm || gcc -O3 -o flip flipsrc/flip.c
+          mkdir -p out; cd out
+          read N M T <<< "${{ matrix.cfg }}"
+          for k in 0 1 2 3; do S=$(( ${{ matrix.shard }} * 10 + k ))
+            mkdir -p w$k; (cd w$k; timeout 18000 ../../flip $N $M $T $S 1e13 30000 > log 2>&1) &
           done
-      - name: upload results
+          wait; true
+      - if: always()
+        run: |
+          mkdir -p res; find out -name 'sol_*' -exec cp --parents {} res/ \; ; for d in out/w*; do tail -3 $d/log > res/$(basename $d).tail; done; ls -R res | head
+      - uses: actions/upload-artifact@v4
         if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: shard-${{ matrix.shard }}
-          path: |
-            run/best_*.txt
-            run/err_*.log
-          if-no-files-found: ignore
+        with: {name: "r-${{ strategy.job-index }}", path: res, if-no-files-found: ignore}
