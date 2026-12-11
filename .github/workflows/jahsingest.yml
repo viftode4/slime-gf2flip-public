@@ -1,5 +1,5 @@
-name: jahsdiag
-on: {push: {branches: [jahs-diag-1796951227]}}
+name: jahsdiag2
+on: {push: {branches: [jahs-diag2-1796951827]}}
 jobs:
   t:
     runs-on: ubuntu-24.04
