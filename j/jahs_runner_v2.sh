@@ -18,4 +18,4 @@ sha256sum raw.pkl.gz
 gunzip -c raw.pkl.gz > raw.pkl; ls -l raw.pkl; rm raw.pkl.gz; df -B1 --output=avail . | tail -1
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 /usr/bin/time -f 'decode_peak_rss_kib=%M decode_elapsed_seconds=%e decode_exit=%x' \
-    python3 -B jahs_ingest_v2.py raw.pkl jahs-cell-exclusion.json
+    python3 -B jahs_ingest_b.py raw.pkl jahs-cell-exclusion.json

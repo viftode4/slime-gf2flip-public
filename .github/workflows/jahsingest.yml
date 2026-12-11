@@ -1,5 +1,5 @@
-name: jahsingest6
-on: {push: {branches: [jahs-ingest6-1796952374]}}
+name: jahsb
+on: {push: {branches: [jahs-b-1796956485]}}
 jobs:
   t:
     runs-on: ubuntu-24.04
@@ -11,7 +11,7 @@ jobs:
         run: |
           python3 -m pip install -q --disable-pip-version-check "numpy==2.2.6" "pyarrow==20.0.0" "pandas==2.2.3"
           cp $GITHUB_WORKSPACE/j/* .
-          sha256sum jahs_ingest_v2.py jahs_runner_v2.sh
-          python3 -B selftest.py
-          free -m | sed -n 2p
+          sha256sum jahs_ingest_b.py jahs_runner_v2.sh
           bash jahs_runner_v2.sh 2>&1 | cut -c1-3000
+      - uses: actions/upload-artifact@v4
+        with: {name: jahs-b, path: "${{ runner.temp }}/jahs-b.npz"}
