@@ -1,0 +1,17 @@
+name: jahsingest3
+on: {push: {branches: [jahs-ingest3-1796949750]}}
+jobs:
+  t:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: run
+        working-directory: ${{ runner.temp }}
+        run: |
+          python3 -m pip install -q --disable-pip-version-check "numpy==2.2.6" "pyarrow==20.0.0" "pandas==2.2.3"
+          cp $GITHUB_WORKSPACE/j/* .
+          sha256sum jahs_ingest_v2.py jahs_runner_v2.sh
+          python3 -B selftest.py
+          free -m | sed -n 2p
+          bash jahs_runner_v2.sh 2>&1 | cut -c1-3000
