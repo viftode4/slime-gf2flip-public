@@ -112,6 +112,8 @@ def load_mapped(path):
 
     class Loader(pickle._Unpickler):
         def find_class(self, module, name):
+            if module == "pandas.core.indexes.numeric" and name in ("Int64Index", "UInt64Index", "Float64Index"):
+                module, name = "pandas.core.indexes.base", "Index"
             found = super().find_class(module.replace("numpy.core.", "numpy._core."), name)
             if (module, name) == ("pandas.core.internals.blocks", "new_block"):
                 from pandas._libs.internals import BlockPlacement
