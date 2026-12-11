@@ -1,5 +1,5 @@
-name: jahsingest5
-on: {push: {branches: [jahs-ingest5-1796950614]}}
+name: jahsdiag
+on: {push: {branches: [jahs-diag-1796951227]}}
 jobs:
   t:
     runs-on: ubuntu-24.04
@@ -11,7 +11,6 @@ jobs:
         run: |
           python3 -m pip install -q --disable-pip-version-check "numpy==2.2.6" "pyarrow==20.0.0" "pandas==2.2.3"
           cp $GITHUB_WORKSPACE/j/* .
-          sha256sum jahs_ingest_v2.py jahs_runner_v2.sh
-          python3 -B selftest.py
+          sha256sum jahs_ingest_v2.py jahs_runner_diag.sh
           free -m | sed -n 2p
-          bash jahs_runner_v2.sh 2>&1 | cut -c1-3000
+          bash jahs_runner_diag.sh 2>&1 | cut -c1-3000
