@@ -50,6 +50,9 @@ def screen(frame, excluded):
         if len(set(run_epochs)) != len(run_epochs):
             raise ValueError("duplicate epoch in raw run")
         values = [column[start] for column in operation_columns]
+        if all(np.isnan(column[start:end]).all() for column in operation_columns):
+            counts["missing_operation_runs"] += 1
+            continue
         if any(value not in range(5) for value in values):
             raise ValueError("invalid cell operation")
         if any(not (column[start:end] == value).all()

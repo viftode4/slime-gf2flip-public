@@ -1,5 +1,5 @@
-name: jahsingest5
-on: {push: {branches: [jahs-ingest5-1796950614]}}
+name: jahsingest6
+on: {push: {branches: [jahs-ingest6-1796952374]}}
 jobs:
   t:
     runs-on: ubuntu-24.04
