@@ -112,7 +112,15 @@ def load_mapped(path):
 
     class Loader(pickle._Unpickler):
         def find_class(self, module, name):
-            return super().find_class(module.replace("numpy.core.", "numpy._core."), name)
+            found = super().find_class(module.replace("numpy.core.", "numpy._core."), name)
+            if (module, name) == ("pandas.core.internals.blocks", "new_block"):
+                from pandas._libs.internals import BlockPlacement
+                def new_block(values, placement, **kw):
+                    if isinstance(placement, slice):
+                        placement = BlockPlacement(placement)
+                    return found(values, placement, **kw)
+                return new_block
+            return found
 
     return Loader(Source()).load()
 
