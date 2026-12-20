@@ -1,0 +1,25 @@
+name: r21-cubes
+on: workflow_dispatch
+jobs:
+  cube:
+    strategy:
+      fail-fast: false
+      matrix:
+        cube: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31]
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - name: Solve one cube of the rank-21 5x9 GF(2) SAT
+        env:
+          CUBE: ${{ matrix.cube }}
+        run: |
+          cd sat5x9
+          chmod +x kissat-bin
+          timeout 19800 ./kissat-bin --seed=1 cube-$CUBE.cnf > out-$CUBE.txt 2> err-$CUBE.txt
+          echo "exit $?" >> out-$CUBE.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cube-${{ matrix.cube }}
+          path: sat5x9/out-*.txt
