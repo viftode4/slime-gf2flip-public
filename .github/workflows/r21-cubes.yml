@@ -1,5 +1,8 @@
 name: r21-cubes
-on: workflow_dispatch
+on:
+  push:
+    branches: [r21-cubes-20dec]
+  workflow_dispatch:
 jobs:
   cube:
     strategy:
